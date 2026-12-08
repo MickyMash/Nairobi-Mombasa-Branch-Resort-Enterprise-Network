@@ -27,7 +27,7 @@ This project is a Cisco Packet Tracer simulation of a resilient, multi-site ente
 | Resort (MBA)| 25 | Housekeeping | 192.168.25.0/24 |
 | Resort (MBA)| 35 | Resort Staff | 192.168.35.0/24 |
 | Resort (MBA)| 45 | Guest Waiting Area | 192.168.45.0/24 |
-| Both | 99 | Management | 192.168.X.99.0/24 |
+| Both | 99 | Management | 192.168.99.0/24 |
 
 ## 🧠 Key Challenges & Solutions
 *   **Challenge:** Ensuring HQ Finance (VLAN 20) and Resort Staff (VLAN 35) could not access the opposite site's critical servers.
