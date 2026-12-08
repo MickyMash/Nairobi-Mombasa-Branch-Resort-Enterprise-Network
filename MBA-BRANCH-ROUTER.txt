@@ -1,0 +1,161 @@
+BRANCH-RTR#sh run
+Building configuration...
+
+Current configuration : 2672 bytes
+!
+version 15.1
+service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname BRANCH-RTR
+!
+!
+!
+enable secret 5 $1$mERr$9cTjUIEqNGurQiFU.ZeCi1
+!
+!
+!
+!
+!
+!
+no ip cef
+no ipv6 cef
+!
+!
+!
+username cisco privilege 15 secret 5 $1$mERr$9cTjUIEqNGurQiFU.ZeCi1
+!
+!
+license udi pid CISCO2911/K9 sn FTX1524RGYA-
+license boot module c2900 technology-package securityk9
+!
+!
+!
+crypto isakmp policy 10
+ encr aes 256
+ authentication pre-share
+ group 5
+!
+crypto isakmp key NBOMSAVPN2026 address 10.10.10.1
+!
+!
+!
+crypto ipsec transform-set MOMBA-HQ-SET esp-aes esp-sha-hmac
+crypto ipsec transform-set GRE-IPSEC-TS esp-aes 256 esp-sha-hmac
+!
+crypto map CMAP-GRE0VPN 10 ipsec-isakmp 
+ set peer 10.10.10.1
+ set transform-set GRE-IPSEC-TS 
+ match address ACL-ENCRYPT-GRE
+!
+!
+!
+!
+!
+!
+ip ssh version 2
+no ip domain-lookup
+ip domain-name Mash.com
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface Tunnel10
+ ip address 10.0.0.1 255.255.255.252
+ mtu 1476
+ tunnel source Serial0/3/0
+ tunnel destination 10.10.10.1
+!
+!
+interface GigabitEthernet0/0
+ description TO-BRANCH-MLS1
+ ip address 50.50.50.1 255.255.255.252
+ ip ospf network point-to-point
+ ip ospf priority 1
+ ip ospf 10 area 20
+ ip nat inside
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/1
+ description TO-BRANCH-MLS2
+ ip address 60.60.60.1 255.255.255.252
+ ip ospf network point-to-point
+ ip ospf priority 1
+ ip ospf 10 area 20
+ ip nat inside
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/2
+ description TO-BRANCH-SERVERFARM
+ ip address 172.31.10.1 255.255.255.0
+ ip ospf 10 area 20
+ ip nat inside
+ duplex auto
+ speed auto
+!
+interface Serial0/3/0
+ description TO-ISP-ROUTER
+ ip address 20.20.20.1 255.255.255.252
+ ip nat outside
+ crypto map CMAP-GRE0VPN
+!
+interface Serial0/3/1
+ no ip address
+ clock rate 2000000
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+router ospf 10
+ router-id 2.2.2.2
+ log-adjacency-changes
+ network 192.168.45.0 0.0.0.255 area 20
+ network 192.168.15.0 0.0.0.255 area 20
+ network 192.168.25.0 0.0.0.255 area 20
+ network 192.168.35.0 0.0.0.255 area 20
+ network 10.0.0.0 0.0.0.3 area 0
+!
+ip nat inside source list VPN-EXEMPT interface Serial0/3/0 overload
+ip classless
+ip route 0.0.0.0 0.0.0.0 20.20.20.2 
+ip route 10.10.10.1 255.255.255.255 20.20.20.2 
+!
+ip flow-export version 9
+!
+!
+ip access-list extended ACL-ENCRYPT-GRE
+ permit gre host 20.20.20.1 host 10.10.10.1
+ip access-list extended VPN-EXEMPT
+ deny gre host 20.20.20.1 host 10.10.10.1
+ permit ip any any
+!
+!
+!
+!
+!
+line con 0
+ password 7 0822455D0A16
+ login
+!
+line aux 0
+!
+line vty 0 4
+ login local
+ transport input ssh
+line vty 5 15
+ login local
+ transport input ssh
+!
+!
+!
+end
